@@ -1,8 +1,9 @@
-import 'dart:io';
+
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:nom_nom/service/my_recipe_service.dart';
 import 'package:nom_nom/theme/app_colors.dart';
 
@@ -18,37 +19,21 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
   final _nameController = TextEditingController();
   final _picker = ImagePicker();
 
-  final List<TextEditingController> _ingredientControllers = [
-    TextEditingController(),
-  ];
+  final _ingredients = [TextEditingController()];
+  final _tools = [TextEditingController()];
+  final _steps = [TextEditingController()];
 
-  final List<TextEditingController> _toolControllers = [
-    TextEditingController(),
-  ];
-
-  final List<TextEditingController> _stepControllers = [
-    TextEditingController(),
-  ];
-
-  XFile? _selectedImage;
+  Uint8List? _imageBytes;
   bool _isSaving = false;
 
   @override
   void dispose() {
     _nameController.dispose();
-
-    for (final controller in _ingredientControllers) {
-      controller.dispose();
+    for (final list in [_ingredients, _tools, _steps]) {
+      for (final controller in list) {
+        controller.dispose();
+      }
     }
-
-    for (final controller in _toolControllers) {
-      controller.dispose();
-    }
-
-    for (final controller in _stepControllers) {
-      controller.dispose();
-    }
-
     super.dispose();
   }
 
@@ -57,108 +42,69 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (sheetContext) => SafeArea(
-        child: Wrap(
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(
-                Icons.photo_library_rounded,
-                color: AppColors.coral,
-              ),
+              leading: const Icon(Icons.photo_library, color: AppColors.coral),
               title: const Text('Pilih dari Galeri'),
-              onTap: () {
-                Navigator.pop(sheetContext, ImageSource.gallery);
-              },
+              onTap: () => Navigator.pop(context, ImageSource.gallery),
             ),
             ListTile(
-              leading: const Icon(
-                Icons.camera_alt_rounded,
-                color: AppColors.coral,
-              ),
+              leading: const Icon(Icons.camera_alt, color: AppColors.coral),
               title: const Text('Ambil Foto'),
-              onTap: () {
-                Navigator.pop(sheetContext, ImageSource.camera);
-              },
+              onTap: () => Navigator.pop(context, ImageSource.camera),
             ),
           ],
         ),
       ),
     );
 
-    if (source == null) return;
+    if (source == null || !mounted) return;
 
-    final image = await _picker.pickImage(
-      source: source,
-      imageQuality: 75,
-      maxWidth: 1400,
-    );
+    try {
+      final image = await _picker.pickImage(
+        source: source,
+        imageQuality: 75,
+        maxWidth: 1400,
+      );
 
-    if (image != null && mounted) {
-      setState(() {
-        _selectedImage = image;
-      });
+      if (image == null) return;
+
+      final bytes = await image.readAsBytes();
+      if (!mounted) return;
+
+      setState(() => _imageBytes = bytes);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gagal memilih foto. Coba lagi.')),
+      );
     }
   }
 
-  void _addField(List<TextEditingController> controllers) {
-    setState(() {
-      controllers.add(TextEditingController());
-    });
+  void _addField(List<TextEditingController> list) {
+    setState(() => list.add(TextEditingController()));
   }
 
-  void _removeField(
-    List<TextEditingController> controllers,
-    int index,
-  ) {
-    if (controllers.length == 1) {
-      controllers[index].clear();
-      setState(() {});
-      return;
+  void _removeField(List<TextEditingController> list, int index) {
+    if (list.length == 1) {
+      list.first.clear();
+    } else {
+      list.removeAt(index).dispose();
     }
-
-    final controller = controllers.removeAt(index);
-    controller.dispose();
-
     setState(() {});
-  }
-
-  Future<String?> _saveImage() async {
-    if (_selectedImage == null) return null;
-
-    final directory = await getApplicationDocumentsDirectory();
-
-    final extension = _selectedImage!.path.split('.').last;
-    final fileName =
-        'recipe_${DateTime.now().microsecondsSinceEpoch}.$extension';
-
-    final savedFile = await File(_selectedImage!.path).copy(
-      '${directory.path}/$fileName',
-    );
-
-    return savedFile.path;
   }
 
   Future<void> _saveRecipe() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final ingredients = _ingredientControllers
-        .map((controller) => controller.text.trim())
-        .where((value) => value.isNotEmpty)
-        .toList();
-
-    final tools = _toolControllers
-        .map((controller) => controller.text.trim())
-        .where((value) => value.isNotEmpty)
-        .toList();
-
-    final steps = _stepControllers
-        .map((controller) => controller.text.trim())
-        .where((value) => value.isNotEmpty)
-        .toList();
+    final ingredients = _getValues(_ingredients);
+    final tools = _getValues(_tools);
+    final steps = _getValues(_steps);
 
     if (ingredients.isEmpty || steps.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -169,42 +115,33 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
       return;
     }
 
-    setState(() {
-      _isSaving = true;
-    });
+    setState(() => _isSaving = true);
 
     try {
-      final imagePath = await _saveImage();
-
-      final recipe = MyRecipe(
-        id: DateTime.now().microsecondsSinceEpoch.toString(),
-        name: _nameController.text.trim(),
-        imagePath: imagePath,
-        ingredients: ingredients,
-        tools: tools,
-        steps: steps,
-        createdAt: DateTime.now(),
+      await MyRecipeService.instance.addRecipe(
+        MyRecipe(
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          name: _nameController.text.trim(),
+          imagePath: _imageBytes == null ? null : base64Encode(_imageBytes!),
+          ingredients: ingredients,
+          tools: tools,
+          steps: steps,
+          createdAt: DateTime.now(),
+        ),
       );
 
-      await MyRecipeService.instance.addRecipe(recipe);
-
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
       if (!mounted) return;
-
-      Navigator.pop(context, true);
-    } catch (_) {
-      if (!mounted) return;
-
-      setState(() {
-        _isSaving = false;
-      });
-
+      setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Resep gagal disimpan. Coba lagi.'),
-        ),
+        const SnackBar(content: Text('Resep gagal disimpan. Coba lagi.')),
       );
     }
   }
+
+  List<String> _getValues(List<TextEditingController> list) =>
+      list.map((e) => e.text.trim()).where((e) => e.isNotEmpty).toList();
 
   @override
   Widget build(BuildContext context) {
@@ -214,10 +151,7 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
         backgroundColor: AppColors.bgPage,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.brown,
-          ),
+          icon: const Icon(Icons.arrow_back, color: AppColors.brown),
           onPressed: _isSaving ? null : () => Navigator.pop(context),
         ),
         title: const Text(
@@ -233,55 +167,48 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
           children: [
-            _buildPhotoPicker(),
-            const SizedBox(height: 20),
-            _buildSectionTitle('Nama Resep'),
+            _sectionTitle('Foto Resep'),
+            const Text(
+              'Opsional • Tambahkan foto hasil masakanmu',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            ),
+            const SizedBox(height: 10),
+            _photoPicker(),
+
+            const SizedBox(height: 22),
+            _sectionTitle('Nama Resep'),
             TextFormField(
               controller: _nameController,
               textCapitalization: TextCapitalization.sentences,
-              decoration: _inputDecoration(
-                'Contoh: Nasi Goreng Rumahan',
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Nama resep harus diisi';
-                }
-                return null;
-              },
+              decoration: _decoration('Contoh: Nasi Goreng Rumahan'),
+              validator: (value) =>
+                  value == null || value.trim().isEmpty
+                      ? 'Nama resep harus diisi'
+                      : null,
             ),
+
             const SizedBox(height: 22),
-            _buildSectionTitle('Bahan-bahan'),
-            _buildDynamicFields(
-              controllers: _ingredientControllers,
-              hint: 'Masukkan bahan, misalnya 2 butir telur',
-              onAdd: () => _addField(_ingredientControllers),
-              onRemove: (index) {
-                _removeField(_ingredientControllers, index);
-              },
-              multiline: false,
+            _sectionTitle('Bahan-bahan'),
+            _buildFields(
+              _ingredients,
+              'Masukkan bahan, misalnya 2 butir telur',
             ),
+
             const SizedBox(height: 22),
-            _buildSectionTitle('Alat yang Digunakan'),
-            _buildDynamicFields(
-              controllers: _toolControllers,
-              hint: 'Masukkan alat, misalnya wajan',
-              onAdd: () => _addField(_toolControllers),
-              onRemove: (index) {
-                _removeField(_toolControllers, index);
-              },
-              multiline: false,
+            _sectionTitle('Alat yang Digunakan'),
+            _buildFields(
+              _tools,
+              'Masukkan alat, misalnya wajan',
             ),
+
             const SizedBox(height: 22),
-            _buildSectionTitle('Langkah-langkah'),
-            _buildDynamicFields(
-              controllers: _stepControllers,
-              hint: 'Tuliskan langkah memasak',
-              onAdd: () => _addField(_stepControllers),
-              onRemove: (index) {
-                _removeField(_stepControllers, index);
-              },
+            _sectionTitle('Langkah-langkah'),
+            _buildFields(
+              _steps,
+              'Tuliskan langkah memasak',
               multiline: true,
             ),
+
             const SizedBox(height: 28),
             SizedBox(
               height: 52,
@@ -305,10 +232,7 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
                       )
                     : const Text(
                         'Simpan Resep',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                        ),
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
               ),
             ),
@@ -318,105 +242,63 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
     );
   }
 
-  Widget _buildPhotoPicker() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionTitle('Foto Resep'),
-        const Text(
-          'Opsional • Tambahkan foto hasil masakanmu',
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 12,
-          ),
-        ),
-        const SizedBox(height: 10),
-        InkWell(
-          onTap: _isSaving ? null : _pickImage,
+  Widget _photoPicker() {
+    return InkWell(
+      onTap: _isSaving ? null : _pickImage,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        height: 170,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          child: Container(
-            height: 170,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: const Color(0xFFE8D8C8),
-              ),
-            ),
-            child: _selectedImage == null
-                ? const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.add_a_photo_outlined,
-                        color: AppColors.coral,
-                        size: 35,
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        'Tambah Foto',
-                        style: TextStyle(
-                          color: AppColors.brown,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  )
-                : ClipRRect(
-                    borderRadius: BorderRadius.circular(15),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image.file(
-                          File(_selectedImage!.path),
-                          fit: BoxFit.cover,
-                        ),
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: IconButton.filled(
-                            onPressed: () {
-                              setState(() {
-                                _selectedImage = null;
-                              });
-                            },
-                            style: IconButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: AppColors.coral,
-                            ),
-                            icon: const Icon(Icons.close_rounded),
-                          ),
-                        ),
-                      ],
+          border: Border.all(color: const Color(0xFFE8D8C8)),
+        ),
+        child: _imageBytes == null
+            ? const Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.add_a_photo_outlined,
+                      color: AppColors.coral, size: 35),
+                  SizedBox(height: 8),
+                  Text(
+                    'Tambah Foto',
+                    style: TextStyle(
+                      color: AppColors.brown,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: AppColors.brown,
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
-        ),
+                ],
+              )
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.memory(_imageBytes!, fit: BoxFit.cover),
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: IconButton.filled(
+                        onPressed: () => setState(() => _imageBytes = null),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.coral,
+                        ),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
       ),
     );
   }
 
-  Widget _buildDynamicFields({
-    required List<TextEditingController> controllers,
-    required String hint,
-    required VoidCallback onAdd,
-    required ValueChanged<int> onRemove,
-    required bool multiline,
+  Widget _buildFields(
+    List<TextEditingController> controllers,
+    String hint, {
+    bool multiline = false,
   }) {
     return Column(
       children: [
@@ -430,10 +312,7 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
               children: [
                 if (multiline)
                   Padding(
-                    padding: const EdgeInsets.only(
-                      top: 15,
-                      right: 8,
-                    ),
+                    padding: const EdgeInsets.only(top: 15, right: 8),
                     child: Text(
                       '${index + 1}.',
                       style: const TextStyle(
@@ -448,15 +327,14 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
                     textCapitalization: TextCapitalization.sentences,
                     minLines: multiline ? 2 : 1,
                     maxLines: multiline ? 4 : 1,
-                    decoration: _inputDecoration(hint),
+                    decoration: _decoration(hint),
                   ),
                 ),
                 const SizedBox(width: 6),
                 IconButton(
-                  onPressed: () => onRemove(index),
-                  tooltip: 'Hapus',
+                  onPressed: () => _removeField(controllers, index),
                   icon: Icon(
-                    Icons.remove_circle_outline_rounded,
+                    Icons.remove_circle_outline,
                     color: Colors.red.shade300,
                   ),
                 ),
@@ -467,53 +345,49 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
-            onPressed: onAdd,
-            icon: const Icon(
-              Icons.add_circle_outline_rounded,
-              size: 19,
-            ),
+            onPressed: () => _addField(controllers),
+            icon: const Icon(Icons.add_circle_outline, size: 19),
             label: const Text('Tambah'),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.coral,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppColors.coral),
           ),
         ),
       ],
     );
   }
 
-  InputDecoration _inputDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(
-        fontSize: 12,
-        color: Colors.black38,
-      ),
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 13,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(
-          color: Color(0xFFE8D8C8),
+  Widget _sectionTitle(String title) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Text(
+          title,
+          style: const TextStyle(
+            color: AppColors.brown,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(
-          color: Color(0xFFE8D8C8),
+      );
+
+  InputDecoration _decoration(String hint) => InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(fontSize: 12, color: Colors.black38),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: Color(0xFFE8D8C8)),
         ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(
-          color: AppColors.coral,
-          width: 1.5,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: Color(0xFFE8D8C8)),
         ),
-      ),
-    );
-  }
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(
+            color: AppColors.coral,
+            width: 1.5,
+          ),
+        ),
+      );
 }
