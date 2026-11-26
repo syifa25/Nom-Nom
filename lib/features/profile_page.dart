@@ -1,7 +1,9 @@
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nom_nom/features/center_notice.dart';
+import 'package:nom_nom/features/my_creations_page.dart';
 import 'package:nom_nom/service/auth_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'login_page.dart';
@@ -219,7 +221,7 @@ class _ProfilePageState extends State<ProfilePage> {
               actions: [
                 TextButton(
                   onPressed:
-                  isSaving ? null : () => Navigator.pop(dialogContext),
+                      isSaving ? null : () => Navigator.pop(dialogContext),
                   child: const Text('Batal'),
                 ),
                 ElevatedButton(
@@ -230,46 +232,48 @@ class _ProfilePageState extends State<ProfilePage> {
                   onPressed: isSaving
                       ? null
                       : () async {
-                    final newName = nameController.text.trim();
-                    if (newName.isEmpty) {
-                      showCenterNotice(
-                        context,
-                        message: 'Nama tidak boleh kosong',
-                        icon: Icons.error_outline_rounded,
-                      );
-                      return;
-                    }
+                          final newName = nameController.text.trim();
+                          if (newName.isEmpty) {
+                            showCenterNotice(
+                              context,
+                              message: 'Nama tidak boleh kosong',
+                              icon: Icons.error_outline_rounded,
+                            );
+                            return;
+                          }
 
-                    setDialogState(() => isSaving = true);
+                          setDialogState(() => isSaving = true);
 
-                    try {
-                      await AuthService.instance.updateProfileName(newName);
-                      if (!mounted) return;
-                      Navigator.pop(dialogContext);
-                      setState(() {});
-                      showCenterNotice(
-                        context,
-                        message: 'Nama berhasil diperbarui',
-                        icon: Icons.check_circle_rounded,
-                      );
-                    } on AuthException catch (e) {
-                      if (!mounted) return;
-                      setDialogState(() => isSaving = false);
-                      showCenterNotice(
-                        context,
-                        message: e.message,
-                        icon: Icons.error_outline_rounded,
-                      );
-                    } catch (_) {
-                      if (!mounted) return;
-                      setDialogState(() => isSaving = false);
-                      showCenterNotice(
-                        context,
-                        message: 'Gagal memperbarui nama',
-                        icon: Icons.error_outline_rounded,
-                      );
-                    }
-                  },
+                          try {
+                            await AuthService.instance.updateProfileName(
+                              newName,
+                            );
+                            if (!mounted) return;
+                            Navigator.pop(dialogContext);
+                            setState(() {});
+                            showCenterNotice(
+                              context,
+                              message: 'Nama berhasil diperbarui',
+                              icon: Icons.check_circle_rounded,
+                            );
+                          } on AuthException catch (e) {
+                            if (!mounted) return;
+                            setDialogState(() => isSaving = false);
+                            showCenterNotice(
+                              context,
+                              message: e.message,
+                              icon: Icons.error_outline_rounded,
+                            );
+                          } catch (_) {
+                            if (!mounted) return;
+                            setDialogState(() => isSaving = false);
+                            showCenterNotice(
+                              context,
+                              message: 'Gagal memperbarui nama',
+                              icon: Icons.error_outline_rounded,
+                            );
+                          }
+                        },
                   child: Text(isSaving ? 'Menyimpan...' : 'Simpan'),
                 ),
               ],
@@ -340,7 +344,7 @@ class _ProfilePageState extends State<ProfilePage> {
               actions: [
                 TextButton(
                   onPressed:
-                  isSaving ? null : () => Navigator.pop(dialogContext),
+                      isSaving ? null : () => Navigator.pop(dialogContext),
                   child: const Text('Batal'),
                 ),
                 ElevatedButton(
@@ -351,71 +355,71 @@ class _ProfilePageState extends State<ProfilePage> {
                   onPressed: isSaving
                       ? null
                       : () async {
-                    final currentPass = currentPassController.text;
-                    final newPass = newPassController.text;
-                    final confirmPass = confirmPassController.text;
+                          final currentPass = currentPassController.text;
+                          final newPass = newPassController.text;
+                          final confirmPass = confirmPassController.text;
 
-                    if (currentPass.isEmpty ||
-                        newPass.isEmpty ||
-                        confirmPass.isEmpty) {
-                      showCenterNotice(
-                        context,
-                        message: 'Semua kolom password wajib diisi',
-                        icon: Icons.error_outline_rounded,
-                      );
-                      return;
-                    }
+                          if (currentPass.isEmpty ||
+                              newPass.isEmpty ||
+                              confirmPass.isEmpty) {
+                            showCenterNotice(
+                              context,
+                              message: 'Semua kolom password wajib diisi',
+                              icon: Icons.error_outline_rounded,
+                            );
+                            return;
+                          }
 
-                    if (newPass.length < 6) {
-                      showCenterNotice(
-                        context,
-                        message: 'Password baru minimal 6 karakter',
-                        icon: Icons.error_outline_rounded,
-                      );
-                      return;
-                    }
+                          if (newPass.length < 6) {
+                            showCenterNotice(
+                              context,
+                              message: 'Password baru minimal 6 karakter',
+                              icon: Icons.error_outline_rounded,
+                            );
+                            return;
+                          }
 
-                    if (newPass != confirmPass) {
-                      showCenterNotice(
-                        context,
-                        message: 'Konfirmasi password tidak cocok',
-                        icon: Icons.error_outline_rounded,
-                      );
-                      return;
-                    }
+                          if (newPass != confirmPass) {
+                            showCenterNotice(
+                              context,
+                              message: 'Konfirmasi password tidak cocok',
+                              icon: Icons.error_outline_rounded,
+                            );
+                            return;
+                          }
 
-                    setDialogState(() => isSaving = true);
+                          setDialogState(() => isSaving = true);
 
-                    try {
-                      await AuthService.instance.changePassword(
-                        currentPassword: currentPass,
-                        newPassword: newPass,
-                      );
-                      if (!mounted) return;
-                      Navigator.pop(dialogContext);
-                      showCenterNotice(
-                        context,
-                        message: 'Password berhasil diperbarui',
-                        icon: Icons.check_circle_rounded,
-                      );
-                    } on AuthException catch (e) {
-                      if (!mounted) return;
-                      setDialogState(() => isSaving = false);
-                      showCenterNotice(
-                        context,
-                        message: e.message,
-                        icon: Icons.error_outline_rounded,
-                      );
-                    } catch (_) {
-                      if (!mounted) return;
-                      setDialogState(() => isSaving = false);
-                      showCenterNotice(
-                        context,
-                        message: 'Gagal mengubah password',
-                        icon: Icons.error_outline_rounded,
-                      );
-                    }
-                  },
+                          try {
+                            await AuthService.instance.changePassword(
+                              currentPassword: currentPass,
+                              newPassword: newPass,
+                            );
+                            if (!mounted) return;
+                            Navigator.pop(dialogContext);
+                            showCenterNotice(
+                              context,
+                              message: 'Password berhasil diperbarui',
+                              icon: Icons.check_circle_rounded,
+                            );
+                          } on AuthException catch (e) {
+                            if (!mounted) return;
+                            setDialogState(() => isSaving = false);
+                            showCenterNotice(
+                              context,
+                              message: e.message,
+                              icon: Icons.error_outline_rounded,
+                            );
+                          } catch (_) {
+                            if (!mounted) return;
+                            setDialogState(() => isSaving = false);
+                            showCenterNotice(
+                              context,
+                              message: 'Gagal mengubah password',
+                              icon: Icons.error_outline_rounded,
+                            );
+                          }
+                        },
                   child: Text(isSaving ? 'Menyimpan...' : 'Simpan'),
                 ),
               ],
@@ -435,32 +439,35 @@ class _ProfilePageState extends State<ProfilePage> {
         final metaName = supabaseUser?.userMetadata?['full_name'] as String?;
 
         final rawName = (AuthService.instance.currentUserName != null &&
-            AuthService.instance.currentUserName!.trim().isNotEmpty)
+                AuthService.instance.currentUserName!.trim().isNotEmpty)
             ? AuthService.instance.currentUserName!.trim()
             : (metaName != null && metaName.trim().isNotEmpty)
-            ? metaName.trim()
-            : (supabaseUser?.email != null &&
-            supabaseUser!.email!.isNotEmpty)
-            ? supabaseUser.email!.split('@').first
-            : 'Pengguna';
+                ? metaName.trim()
+                : (supabaseUser?.email != null &&
+                        supabaseUser!.email!.isNotEmpty)
+                    ? supabaseUser.email!.split('@').first
+                    : 'Pengguna';
 
         final userName = rawName.isNotEmpty
             ? rawName[0].toUpperCase() + rawName.substring(1)
             : 'Pengguna';
 
         final userEmail = (AuthService.instance.currentUserEmail != null &&
-            AuthService.instance.currentUserEmail!.trim().isNotEmpty)
+                AuthService.instance.currentUserEmail!.trim().isNotEmpty)
             ? AuthService.instance.currentUserEmail!.trim()
             : (supabaseUser?.email ?? '-');
 
         final initialLetter =
-        userName.isNotEmpty ? userName[0].toUpperCase() : 'U';
+            userName.isNotEmpty ? userName[0].toUpperCase() : 'U';
 
         return Scaffold(
           backgroundColor: _backgroundColor,
           body: SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 24,
+              ),
               child: Column(
                 children: [
                   const SizedBox(height: 10),
@@ -477,13 +484,13 @@ class _ProfilePageState extends State<ProfilePage> {
                               : null,
                           child: _profileImage == null
                               ? Text(
-                            initialLetter,
-                            style: const TextStyle(
-                              fontSize: 40,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          )
+                                  initialLetter,
+                                  style: const TextStyle(
+                                    fontSize: 40,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                )
                               : null,
                         ),
                         Positioned(
@@ -538,7 +545,21 @@ class _ProfilePageState extends State<ProfilePage> {
                     const Color(0xFF6C8EBF),
                     onTap: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const MealPlanPage()),
+                        MaterialPageRoute(
+                          builder: (_) => const MealPlanPage(),
+                        ),
+                      );
+                    },
+                  ),
+                  _buildMenuItem(
+                    Icons.menu_book_rounded,
+                    'Kreasi Resep',
+                    _primaryColor,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const MyCreationsPage(),
+                        ),
                       );
                     },
                   ),
@@ -557,8 +578,10 @@ class _ProfilePageState extends State<ProfilePage> {
                       await AuthService.instance.logout();
                       if (!context.mounted) return;
                       Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(builder: (_) => const LoginPage()),
-                            (route) => false,
+                        MaterialPageRoute(
+                          builder: (_) => const LoginPage(),
+                        ),
+                        (route) => false,
                       );
                     },
                   ),
@@ -572,34 +595,45 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildMenuItem(
-      IconData icon,
-      String title,
-      Color iconColor, {
-        bool isLogout = false,
-        VoidCallback? onTap,
-      }) {
+    IconData icon,
+    String title,
+    Color iconColor, {
+    bool isLogout = false,
+    VoidCallback? onTap,
+  }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE8D8C8)),
-      ),
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(icon, color: iconColor, size: 22),
-        title: Text(
-          title,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: isLogout ? iconColor : _brownColor,
-          ),
+        border: Border.all(
+          color: const Color(0xFFE8D8C8),
         ),
-        trailing: const Icon(
-          Icons.arrow_forward_ios_rounded,
-          size: 14,
-          color: Colors.grey,
+      ),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          onTap: onTap,
+          leading: Icon(
+            icon,
+            color: iconColor,
+            size: 22,
+          ),
+          title: Text(
+            title,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: isLogout ? iconColor : _brownColor,
+            ),
+          ),
+          trailing: const Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 14,
+            color: Colors.grey,
+          ),
         ),
       ),
     );
