@@ -79,7 +79,6 @@ class _ChatPageState extends State<ChatPage> {
           child: Row(
             children: [
               const CircleAvatar(
-                backgroundColor: AppColors.teal,
                 child: Icon(Icons.restaurant_menu, color: Colors.white),
               ),
               const SizedBox(width: 10),
@@ -91,7 +90,6 @@ class _ChatPageState extends State<ChatPage> {
                   Text('Online',
                       style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.teal,
                           fontWeight: FontWeight.w600)),
                 ],
               ),

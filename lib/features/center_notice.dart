@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nom_nom/theme/app_colors.dart';
 
 void showCenterNotice(
     BuildContext context, {
@@ -7,11 +8,6 @@ void showCenterNotice(
     }) {
   final overlay = Overlay.of(context, rootOverlay: true);
   late OverlayEntry entry;
-
-  const softOrangeBg = Color(0xFFFFE5D9);
-  const softOrangeBorder = Color(0xFFFFB596);
-  const primaryColor = Color(0xFFE66A3C);
-  const brownColor = Color(0xFF8B3E20);
 
   entry = OverlayEntry(
     builder: (overlayContext) {
@@ -23,12 +19,15 @@ void showCenterNotice(
               margin: const EdgeInsets.symmetric(horizontal: 32),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
               decoration: BoxDecoration(
-                color: softOrangeBg,
+                color: AppColors.cream,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: softOrangeBorder, width: 1.5),
+                border: Border.all(
+                  color: AppColors.coral.withValues(alpha: 0.35),
+                  width: 1.5,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: brownColor.withValues(alpha: 0.14),
+                    color: AppColors.brown.withValues(alpha: 0.14),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
@@ -40,12 +39,12 @@ void showCenterNotice(
                   Container(
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      color: primaryColor.withValues(alpha: 0.18),
+                      color: AppColors.coral.withValues(alpha: 0.18),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       icon,
-                      color: primaryColor,
+                      color: AppColors.coral,
                       size: 20,
                     ),
                   ),
@@ -54,10 +53,10 @@ void showCenterNotice(
                     child: Text(
                       message,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
-                        color: brownColor,
+                        color: AppColors.brown,
                         height: 1.35,
                       ),
                     ),

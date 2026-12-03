@@ -1,29 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:nom_nom/service/meal_plan_service.dart';
+import 'package:nom_nom/theme/app_colors.dart';
 import 'home/recipe_detail_page.dart';
 import 'package:nom_nom/features/center_notice.dart';
 
 class MealPlanPage extends StatelessWidget {
   const MealPlanPage({super.key});
 
-  static const _backgroundColor = Color(0xFFFFF4E5);
-  static const _primaryColor = Color(0xFFE66A3C);
-  static const _brownColor = Color(0xFF8B3E20);
-  static const _yellowColor = Color(0xFFFFC857);
-  static const _chipColor = Color(0xFFFFE9B8);
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _backgroundColor,
+      backgroundColor: AppColors.bgPage,
       appBar: AppBar(
-        backgroundColor: _backgroundColor,
+        backgroundColor: AppColors.bgPage,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: _brownColor,
-        title: const Text(
+        foregroundColor: AppColors.brown,
+        title: Text(
           'Rencana Masak',
-          style: TextStyle(fontWeight: FontWeight.bold, color: _brownColor),
+          style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.brown),
         ),
       ),
       body: AnimatedBuilder(
@@ -49,10 +44,10 @@ class MealPlanPage extends StatelessWidget {
                   ),
                   child: Text(
                     formatMealDate(entry.date),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: _brownColor,
+                      color: AppColors.brown,
                     ),
                   ),
                 ),
@@ -72,27 +67,27 @@ class MealPlanPage extends StatelessWidget {
   }
 
   Widget _buildEmptyState() {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 32),
+        padding: const EdgeInsets.symmetric(horizontal: 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.calendar_month_rounded, size: 64, color: _primaryColor),
-            SizedBox(height: 16),
+            Icon(Icons.calendar_month_rounded, size: 64, color: AppColors.coral),
+            const SizedBox(height: 16),
             Text(
               'Belum Ada Rencana Masak',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: _brownColor,
+                color: AppColors.brown,
               ),
             ),
-            SizedBox(height: 6),
+            const SizedBox(height: 6),
             Text(
               'Buka detail resep lalu tekan "Tambah ke Meal Plan" untuk mulai merencanakan menu masakmu.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: Colors.brown),
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -117,9 +112,9 @@ class MealPlanPage extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE8D8C8)),
+          border: Border.all(color: AppColors.cream),
         ),
         child: Row(
           children: [
@@ -134,8 +129,8 @@ class MealPlanPage extends StatelessWidget {
                   return Container(
                     width: 64,
                     height: 64,
-                    color: _yellowColor,
-                    child: const Icon(Icons.restaurant, color: _brownColor),
+                    color: AppColors.categoryCircle,
+                    child: Icon(Icons.restaurant, color: AppColors.brown),
                   );
                 },
               ),
@@ -149,10 +144,10 @@ class MealPlanPage extends StatelessWidget {
                     entry.recipeName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: _brownColor,
+                      color: AppColors.brown,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -164,31 +159,31 @@ class MealPlanPage extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: _chipColor,
+                          color: AppColors.cream,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: _yellowColor),
+                          border: Border.all(color: AppColors.categoryCircle),
                         ),
                         child: Text(
                           entry.mealType,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: _brownColor,
+                            color: AppColors.brown,
                           ),
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Icon(
+                      Icon(
                         Icons.access_time,
                         size: 14,
-                        color: _primaryColor,
+                        color: AppColors.coral,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         time,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: Colors.brown,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],

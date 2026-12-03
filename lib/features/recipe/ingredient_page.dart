@@ -156,7 +156,6 @@ class _IngredientPageState extends State<IngredientPage> {
                 ),
                 child: const Icon(
                   Icons.add_rounded,
-                  color: AppColors.coral,
                   size: 24,
                 ),
               ),
@@ -165,7 +164,6 @@ class _IngredientPageState extends State<IngredientPage> {
                 'Tambah',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.coral,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -209,7 +207,6 @@ class _IngredientPageState extends State<IngredientPage> {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -391,14 +388,12 @@ class _IngredientPageState extends State<IngredientPage> {
           },
           icon: const Icon(
             Icons.arrow_back_rounded,
-            color: AppColors.textPrimary,
           ),
         ),
         centerTitle: true,
         title: const Text(
           'Bahan yang Tersedia',
           style: TextStyle(
-            color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
@@ -420,7 +415,6 @@ class _IngredientPageState extends State<IngredientPage> {
                   const Text(
                     'Apa saja bahan yang kamu punya?',
                     style: TextStyle(
-                      color: AppColors.textPrimary,
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
                     ),
@@ -442,7 +436,6 @@ class _IngredientPageState extends State<IngredientPage> {
               child: isLoading
                   ? const Center(
                       child: CircularProgressIndicator(
-                        color: AppColors.coral,
                       ),
                     )
                   : GridView.builder(
@@ -595,7 +588,6 @@ class _IngredientPageState extends State<IngredientPage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: AppColors.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -612,7 +604,6 @@ class _IngredientPageState extends State<IngredientPage> {
                   width: 25,
                   height: 25,
                   decoration: const BoxDecoration(
-                    color: AppColors.coral,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(

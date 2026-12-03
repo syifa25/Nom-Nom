@@ -5,7 +5,7 @@ class RecommendationPage extends StatelessWidget {
   final int portions;
   final Set<String> selectedIngredients;
   final Set<String> selectedTools;
-  final List<Map<String, dynamic>> recipes;
+  final List<Map<String, dynamic>>  recipes;
 
   const RecommendationPage({
     super.key,
@@ -24,13 +24,13 @@ class RecommendationPage extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_rounded,
             color: AppColors.textPrimary,
           ),
         ),
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Rekomendasi',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -48,7 +48,7 @@ class RecommendationPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Rekomendasi untukmu ✨',
                     style: TextStyle(
                       color: AppColors.textPrimary,
@@ -59,7 +59,7 @@ class RecommendationPage extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     'Resep pilihan Nom-Nom AI berdasarkan '
-                    'bahan dan peralatanmu.',
+                        'bahan dan peralatanmu.',
                     style: TextStyle(
                       color: AppColors.textPrimary.withValues(
                         alpha: 0.60,
@@ -79,9 +79,9 @@ class RecommendationPage extends StatelessWidget {
                     ),
                     child: Text(
                       '$portions porsi • '
-                      '${selectedIngredients.length} bahan • '
-                      '${selectedTools.length} alat',
-                      style: const TextStyle(
+                          '${selectedIngredients.length} bahan • '
+                          '${selectedTools.length} alat',
+                      style: TextStyle(
                         color: AppColors.coral,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -97,7 +97,7 @@ class RecommendationPage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 itemCount: recipes.length,
                 separatorBuilder: (_, __) =>
-                    const SizedBox(height: 14),
+                const SizedBox(height: 14),
                 itemBuilder: (context, index) {
                   final recipe = recipes[index];
 
@@ -114,7 +114,7 @@ class RecommendationPage extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: () {
                     Navigator.of(context).popUntil(
-                      (route) => route.isFirst,
+                          (route) => route.isFirst,
                     );
                   },
                   icon: const Icon(Icons.check_circle_rounded),
@@ -143,9 +143,9 @@ class RecommendationPage extends StatelessWidget {
   }
 
   Widget _buildRecipeCard(
-    BuildContext context,
-    Map<String, dynamic> recipe,
-  ) {
+      BuildContext context,
+      Map<String, dynamic> recipe,
+      ) {
     final name = recipe['name'] ?? 'Resep Tanpa Nama';
     final duration = recipe['duration'] ?? 0;
 
@@ -155,7 +155,7 @@ class RecommendationPage extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
@@ -174,7 +174,7 @@ class RecommendationPage extends StatelessWidget {
                 color: AppColors.coral.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.restaurant_rounded,
                 size: 42,
                 color: AppColors.coral,
@@ -191,7 +191,7 @@ class RecommendationPage extends StatelessWidget {
                     name.toString(),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
@@ -212,7 +212,7 @@ class RecommendationPage extends StatelessWidget {
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.access_time_rounded,
                         size: 16,
                         color: AppColors.coral,
@@ -220,14 +220,14 @@ class RecommendationPage extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         '$duration menit',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Icon(
+                      Icon(
                         Icons.people_alt_rounded,
                         size: 16,
                         color: AppColors.coral,
@@ -235,7 +235,7 @@ class RecommendationPage extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         '${recipe['portions'] ?? portions} porsi',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
@@ -247,7 +247,7 @@ class RecommendationPage extends StatelessWidget {
               ),
             ),
 
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               color: AppColors.coral,
               size: 28,
@@ -259,9 +259,9 @@ class RecommendationPage extends StatelessWidget {
   }
 
   void _showRecipeDetail(
-    BuildContext context,
-    Map<String, dynamic> recipe,
-  ) {
+      BuildContext context,
+      Map<String, dynamic> recipe,
+      ) {
     final ingredients =
         recipe['ingredients'] as List? ?? [];
     final additionalIngredients =
@@ -286,9 +286,9 @@ class RecommendationPage extends StatelessWidget {
           snapSizes: const [0.45, 0.85, 1.0],
           builder: (context, scrollController) {
             return Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.bgPage,
-                borderRadius: BorderRadius.vertical(
+                borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(24),
                 ),
               ),
@@ -310,7 +310,7 @@ class RecommendationPage extends StatelessWidget {
                       children: [
                         Text(
                           recipe['name'] ?? 'Detail Resep',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
@@ -321,7 +321,7 @@ class RecommendationPage extends StatelessWidget {
 
                         Text(
                           recipe['description'] ?? '',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 14,
                           ),
@@ -331,14 +331,14 @@ class RecommendationPage extends StatelessWidget {
 
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.access_time_rounded,
                               color: AppColors.coral,
                             ),
                             const SizedBox(width: 6),
                             Text('${recipe['duration']} menit'),
                             const SizedBox(width: 18),
-                            const Icon(
+                            Icon(
                               Icons.people_alt_rounded,
                               color: AppColors.coral,
                             ),
@@ -352,7 +352,7 @@ class RecommendationPage extends StatelessWidget {
 
                         ...ingredients.map((item) {
                           final ingredient =
-                              Map<String, dynamic>.from(item);
+                          Map<String, dynamic>.from(item);
 
                           return ListTile(
                             contentPadding: EdgeInsets.zero,
@@ -367,13 +367,13 @@ class RecommendationPage extends StatelessWidget {
                             ),
                             title: Text(
                               ingredient['name'] ?? '',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textPrimary,
                               ),
                             ),
                             trailing: Text(
                               ingredient['quantity'] ?? '',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -385,10 +385,10 @@ class RecommendationPage extends StatelessWidget {
                           const SizedBox(height: 12),
                           _sectionTitle('Bahan tambahan'),
                           ...additionalIngredients.map(
-                            (item) => ListTile(
+                                (item) => ListTile(
                               contentPadding: EdgeInsets.zero,
                               dense: true,
-                              leading: const Icon(
+                              leading: Icon(
                                 Icons.shopping_basket_outlined,
                                 color: AppColors.coral,
                               ),
@@ -407,7 +407,7 @@ class RecommendationPage extends StatelessWidget {
                             return Chip(
                               label: Text(tool.toString()),
                               backgroundColor:
-                                  AppColors.coral.withValues(alpha: 0.10),
+                              AppColors.coral.withValues(alpha: 0.10),
                             );
                           }).toList(),
                         ),
@@ -437,7 +437,7 @@ class RecommendationPage extends StatelessWidget {
                                 Expanded(
                                   child: Text(
                                     entry.value.toString(),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textPrimary,
                                       fontSize: 14,
                                       height: 1.5,
@@ -465,7 +465,7 @@ class RecommendationPage extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 17,
           fontWeight: FontWeight.w700,

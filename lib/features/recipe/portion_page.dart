@@ -28,14 +28,14 @@ class PortionPage extends StatelessWidget {
           },
           icon: const Icon(
             Icons.arrow_back_rounded,
-            color: AppColors.textPrimary,
+            //color: AppColors.textPrimary,
           ),
         ),
         centerTitle: true,
         title: const Text(
           'Buat Rekomendasi',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            //color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
@@ -53,7 +53,7 @@ class PortionPage extends StatelessWidget {
                 'Kamu memasak untuk\nberapa orang?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  //color: AppColors.textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                   height: 1.25,
@@ -82,7 +82,7 @@ class PortionPage extends StatelessWidget {
                       '$portions',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: AppColors.textPrimary,
+                        //color: AppColors.textPrimary,
                         fontSize: 32,
                         fontWeight: FontWeight.w700,
                       ),
@@ -194,7 +194,7 @@ class PortionPage extends StatelessWidget {
           child: const Icon(
             Icons.restaurant,
             size: 30,
-            color: AppColors.coral,
+            //color: AppColors.coral,
           ),
         ),
       ),

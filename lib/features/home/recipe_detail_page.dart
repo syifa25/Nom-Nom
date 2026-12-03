@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nom_nom/service/meal_plan_service.dart';
+import 'package:nom_nom/theme/app_colors.dart';
 import 'recipe_data.dart';
 import 'package:nom_nom/features/center_notice.dart';
 
@@ -15,13 +16,6 @@ class RecipeDetailPage extends StatelessWidget {
     this.onAddToMealPlan,
   });
 
-  static const _backgroundColor = Color(0xFFFFF4E5);
-  static const _primaryColor = Color(0xFFE66A3C);
-  static const _brownColor = Color(0xFF8B3E20);
-  static const _yellowColor = Color(0xFFFFC857);
-  static const _chipColor = Color(0xFFFFE9B8);
-  static const _tipColor = Color(0xFFFFF0C9);
-
   @override
   Widget build(BuildContext context) {
     final name = recipe['name'] as String? ?? '';
@@ -33,13 +27,13 @@ class RecipeDetailPage extends StatelessWidget {
     final detail = RecipeData.of(name);
 
     return Scaffold(
-      backgroundColor: _backgroundColor,
+      backgroundColor: AppColors.bgPage,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
             pinned: true,
             expandedHeight: 230,
-            backgroundColor: _primaryColor,
+            backgroundColor: AppColors.coral,
             automaticallyImplyLeading: false,
             leading: Padding(
               padding: const EdgeInsets.all(8),
@@ -57,11 +51,11 @@ class RecipeDetailPage extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
-                    color: _yellowColor,
-                    child: const Icon(
+                    color: AppColors.categoryCircle,
+                    child: Icon(
                       Icons.restaurant,
                       size: 80,
-                      color: _brownColor,
+                      color: AppColors.brown,
                     ),
                   );
                 },
@@ -80,10 +74,10 @@ class RecipeDetailPage extends StatelessWidget {
                       Expanded(
                         child: Text(
                           name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.bold,
-                            color: _brownColor,
+                            color: AppColors.brown,
                           ),
                         ),
                       ),
@@ -94,16 +88,16 @@ class RecipeDetailPage extends StatelessWidget {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: _chipColor,
+                          color: AppColors.cream,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: _yellowColor),
+                          border: Border.all(color: AppColors.categoryCircle),
                         ),
                         child: Text(
                           category,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: _brownColor,
+                            color: AppColors.brown,
                           ),
                         ),
                       ),
@@ -115,39 +109,39 @@ class RecipeDetailPage extends StatelessWidget {
                     runSpacing: 6,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      _metaItem(Icons.access_time, time, _primaryColor),
+                      _metaItem(Icons.access_time, time, AppColors.coral),
                       _metaItem(
                         Icons.star,
                         '$rating (120+ ulasan)',
-                        _yellowColor,
+                        AppColors.categoryCircle,
                       ),
                       _metaItem(
                         Icons.people_outline,
                         '${detail.servings} porsi',
-                        _primaryColor,
+                        AppColors.coral,
                       ),
                     ],
                   ),
                   const SizedBox(height: 18),
-                  const Divider(color: Color(0xFFE8D8C8)),
+                  Divider(color: AppColors.cream),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     'Bahan-Bahan',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: _brownColor,
+                      color: AppColors.brown,
                     ),
                   ),
                   const SizedBox(height: 12),
                   ...detail.ingredients.map(_buildIngredient),
                   const SizedBox(height: 22),
-                  const Text(
+                  Text(
                     'Langkah Pembuatan',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: _brownColor,
+                      color: AppColors.brown,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -161,26 +155,26 @@ class RecipeDetailPage extends StatelessWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: _tipColor,
+                        color: AppColors.cream,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: _yellowColor),
+                        border: Border.all(color: AppColors.categoryCircle),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.lightbulb_outline,
-                            color: _primaryColor,
+                            color: AppColors.coral,
                             size: 20,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               detail.tip!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 height: 1.4,
-                                color: _brownColor,
+                                color: AppColors.brown,
                               ),
                             ),
                           ),
@@ -202,7 +196,7 @@ class RecipeDetailPage extends StatelessWidget {
             icon: const Icon(Icons.calendar_today_outlined, size: 20),
             label: const Text('Tambah ke Meal Plan'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _primaryColor,
+              backgroundColor: AppColors.coral,
               foregroundColor: Colors.white,
               minimumSize: const Size.fromHeight(54),
               textStyle: const TextStyle(
@@ -226,7 +220,7 @@ class RecipeDetailPage extends StatelessWidget {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.cardBg,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -241,26 +235,29 @@ class RecipeDetailPage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Tambah ke Meal Plan',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: _brownColor,
+                        color: AppColors.brown,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       name,
-                      style: const TextStyle(fontSize: 13, color: Colors.brown),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 18),
-                    const Text(
+                    Text(
                       'Pilih tanggal',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: _brownColor,
+                        color: AppColors.brown,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -276,11 +273,11 @@ class RecipeDetailPage extends StatelessWidget {
                           builder: (pickerContext, child) {
                             return Theme(
                               data: Theme.of(pickerContext).copyWith(
-                                colorScheme: const ColorScheme.light(
-                                  primary: _primaryColor,
+                                colorScheme: ColorScheme.light(
+                                  primary: AppColors.coral,
                                   onPrimary: Colors.white,
-                                  surface: _backgroundColor,
-                                  onSurface: _brownColor,
+                                  surface: AppColors.bgPage,
+                                  onSurface: AppColors.brown,
                                 ),
                               ),
                               child: child!,
@@ -301,31 +298,31 @@ class RecipeDetailPage extends StatelessWidget {
                           vertical: 14,
                         ),
                         decoration: BoxDecoration(
-                          color: _backgroundColor,
+                          color: AppColors.bgPage,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFE8D8C8)),
+                          border: Border.all(color: AppColors.cream),
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.calendar_month_rounded,
-                              color: _primaryColor,
+                              color: AppColors.coral,
                               size: 22,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 formatMealDate(selectedDate),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: _brownColor,
+                                  color: AppColors.brown,
                                 ),
                               ),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.edit_calendar_outlined,
-                              color: _brownColor,
+                              color: AppColors.brown,
                               size: 20,
                             ),
                           ],
@@ -333,12 +330,12 @@ class RecipeDetailPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Waktu makan',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: _brownColor,
+                        color: AppColors.brown,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -351,12 +348,12 @@ class RecipeDetailPage extends StatelessWidget {
                           label: Text(meal),
                           selected: isSelected,
                           showCheckmark: false,
-                          selectedColor: _primaryColor,
-                          backgroundColor: _backgroundColor,
+                          selectedColor: AppColors.coral,
+                          backgroundColor: AppColors.bgPage,
                           labelStyle: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: isSelected ? Colors.white : _brownColor,
+                            color: isSelected ? Colors.white : AppColors.brown,
                           ),
                           onSelected: (_) {
                             setSheetState(() => selectedMeal = meal);
@@ -380,7 +377,6 @@ class RecipeDetailPage extends StatelessWidget {
                             onAddToMealPlan?.call(recipe);
                           }
 
-                          final label = shortMealDate(selectedDate);
                           showCenterNotice(
                             context,
                             message: added
@@ -390,7 +386,7 @@ class RecipeDetailPage extends StatelessWidget {
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: _primaryColor,
+                          backgroundColor: AppColors.coral,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           textStyle: const TextStyle(
@@ -414,88 +410,6 @@ class RecipeDetailPage extends StatelessWidget {
     );
   }
 
-  void _showCenterMealPlanNotice(BuildContext context, String message) {
-    final overlay = Overlay.of(context, rootOverlay: true);
-    late OverlayEntry entry;
-
-    const softOrangeBg = Color(0xFFFFE5D9);
-    const softOrangeBorder = Color(0xFFFFB596);
-
-    entry = OverlayEntry(
-      builder: (overlayContext) {
-        return IgnorePointer(
-          child: Material(
-            color: Colors.transparent,
-            child: Center(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 32),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-                decoration: BoxDecoration(
-                  color: softOrangeBg,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: softOrangeBorder, width: 1.5),
-                  boxShadow: [
-                    BoxShadow(
-                      color: _brownColor.withValues(alpha: 0.14),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        color: _primaryColor.withValues(alpha: 0.18),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_circle_rounded,
-                        color: _primaryColor,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      child: Text(
-                        message,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: _brownColor,
-                          height: 1.35,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-
-    overlay.insert(entry);
-
-    Future.delayed(const Duration(milliseconds: 1800), () {
-      if (entry.mounted) {
-        entry.remove();
-      }
-    });
-
-    overlay.insert(entry);
-
-    Future.delayed(const Duration(milliseconds: 2000), () {
-      if (entry.mounted) {
-        entry.remove();
-      }
-    });
-  }
-
   Widget _metaItem(IconData icon, String text, Color iconColor) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -504,10 +418,10 @@ class RecipeDetailPage extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: _brownColor,
+            color: AppColors.brown,
           ),
         ),
       ],
@@ -520,10 +434,10 @@ class RecipeDetailPage extends StatelessWidget {
         padding: const EdgeInsets.only(top: 10, bottom: 6),
         child: Text(
           text.substring(2),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: _primaryColor,
+            color: AppColors.coral,
           ),
         ),
       );
@@ -539,8 +453,8 @@ class RecipeDetailPage extends StatelessWidget {
             child: Container(
               width: 6,
               height: 6,
-              decoration: const BoxDecoration(
-                color: _primaryColor,
+              decoration: BoxDecoration(
+                color: AppColors.coral,
                 shape: BoxShape.circle,
               ),
             ),
@@ -549,10 +463,10 @@ class RecipeDetailPage extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14.5,
                 height: 1.4,
-                color: _brownColor,
+                color: AppColors.brown,
               ),
             ),
           ),
@@ -569,13 +483,13 @@ class RecipeDetailPage extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 13,
-            backgroundColor: _yellowColor,
+            backgroundColor: AppColors.categoryCircle,
             child: Text(
               '$number',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: _brownColor,
+                color: AppColors.brown,
               ),
             ),
           ),
@@ -585,10 +499,10 @@ class RecipeDetailPage extends StatelessWidget {
               padding: const EdgeInsets.only(top: 3),
               child: Text(
                 text,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14.5,
                   height: 1.45,
-                  color: _brownColor,
+                  color: AppColors.brown,
                 ),
               ),
             ),

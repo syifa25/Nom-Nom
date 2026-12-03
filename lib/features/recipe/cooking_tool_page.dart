@@ -117,14 +117,12 @@ class _CookingToolPageState extends State<CookingToolPage> {
           },
           icon: const Icon(
             Icons.arrow_back_rounded,
-            color: AppColors.textPrimary,
           ),
         ),
         centerTitle: true,
         title: const Text(
           'Peralatan Dapur',
           style: TextStyle(
-            color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
@@ -146,7 +144,6 @@ class _CookingToolPageState extends State<CookingToolPage> {
                   const Text(
                     'Apa yang ada di dapurmu?',
                     style: TextStyle(
-                      color: AppColors.textPrimary,
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
                     ),
@@ -281,7 +278,6 @@ class _CookingToolPageState extends State<CookingToolPage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: AppColors.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -299,7 +295,6 @@ class _CookingToolPageState extends State<CookingToolPage> {
                   width: 25,
                   height: 25,
                   decoration: const BoxDecoration(
-                    color: AppColors.coral,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(

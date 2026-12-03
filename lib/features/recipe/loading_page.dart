@@ -86,7 +86,7 @@ class _RecipeLoadingPageState extends State<RecipeLoadingPage> {
                       : 'Yah, rekomendasi gagal dibuat',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: AppColors.textPrimary,
+                    //color: AppColors.textPrimary,
                     fontSize: 23,
                     fontWeight: FontWeight.w700,
                     height: 1.3,
@@ -115,7 +115,6 @@ class _RecipeLoadingPageState extends State<RecipeLoadingPage> {
                     height: 35,
                     child: CircularProgressIndicator(
                       strokeWidth: 3,
-                      color: AppColors.coral,
                     ),
                   )
                 else ...[
@@ -138,7 +137,7 @@ class _RecipeLoadingPageState extends State<RecipeLoadingPage> {
                     child: const Text(
                       'Kembali',
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        //color: AppColors.textPrimary,
                       ),
                     ),
                   ),

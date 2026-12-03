@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -88,10 +87,10 @@ class _MyCreationsPageState extends State<MyCreationsPage> {
   }
 
   Widget _placeholder({double size = 34}) => Container(
-        color: AppColors.coral.withValues(alpha: 0.12),
-        child: Icon(Icons.restaurant_menu_rounded,
-            color: AppColors.coral, size: size),
-      );
+    color: AppColors.coral.withValues(alpha: 0.12),
+    child: Icon(Icons.restaurant_menu_rounded,
+        color: AppColors.coral, size: size),
+  );
 
   Widget _image(String? data, {double height = 82, double width = 82}) {
     final bytes = _recipeImage(data);
@@ -103,126 +102,126 @@ class _MyCreationsPageState extends State<MyCreationsPage> {
         child: bytes == null
             ? _placeholder()
             : Image.memory(
-                bytes,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _placeholder(),
-              ),
+          bytes,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _placeholder(),
+        ),
       ),
     );
   }
 
   Widget _emptyState() => Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 116,
-                height: 116,
-                decoration: BoxDecoration(
-                  color: AppColors.coral.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 116,
+            height: 116,
+            decoration: BoxDecoration(
+              color: AppColors.coral.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.menu_book_rounded,
+                color: AppColors.coral, size: 58),
+          ),
+          const SizedBox(height: 22),
+          Text(
+            'Anda belum memiliki resep sendiri',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                color: AppColors.brown,
+                fontSize: 17,
+                fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 9),
+          Text(
+            'Tambahkan resep buatanmu dan simpan di sini.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                color: AppColors.textSecondary, fontSize: 13),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: _addRecipe,
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Tambah Resep'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.coral,
+              foregroundColor: Colors.white,
+              padding:
+              const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _recipeList() => ListView.separated(
+    padding: const EdgeInsets.fromLTRB(18, 12, 18, 100),
+    itemCount: _recipes.length,
+    separatorBuilder: (_, __) => const SizedBox(height: 12),
+    itemBuilder: (context, index) {
+      final recipe = _recipes[index];
+      return Material(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => _openDetail(recipe),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE8D8C8)),
+            ),
+            child: Row(
+              children: [
+                _image(recipe.imagePath),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        recipe.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: AppColors.brown,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15),
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                        '${recipe.ingredients.length} bahan • ${recipe.steps.length} langkah',
+                        style: TextStyle(
+                            color: AppColors.textSecondary, fontSize: 12),
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                        'Lihat resep',
+                        style: TextStyle(
+                            color: AppColors.coral,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12),
+                      ),
+                    ],
+                  ),
                 ),
-                child: const Icon(Icons.menu_book_rounded,
-                    color: AppColors.coral, size: 58),
-              ),
-              const SizedBox(height: 22),
-              const Text(
-                'Anda belum memiliki resep sendiri',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: AppColors.brown,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 9),
-              const Text(
-                'Tambahkan resep buatanmu dan simpan di sini.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: AppColors.textSecondary, fontSize: 13),
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: _addRecipe,
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Tambah Resep'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.coral,
-                  foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                ),
-              ),
-            ],
+                Icon(Icons.chevron_right_rounded,
+                    color: AppColors.textSecondary),
+              ],
+            ),
           ),
         ),
       );
-
-  Widget _recipeList() => ListView.separated(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 100),
-        itemCount: _recipes.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final recipe = _recipes[index];
-          return Material(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: () => _openDetail(recipe),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE8D8C8)),
-                ),
-                child: Row(
-                  children: [
-                    _image(recipe.imagePath),
-                    const SizedBox(width: 13),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            recipe.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: AppColors.brown,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15),
-                          ),
-                          const SizedBox(height: 7),
-                          Text(
-                            '${recipe.ingredients.length} bahan • ${recipe.steps.length} langkah',
-                            style: const TextStyle(
-                                color: AppColors.textSecondary, fontSize: 12),
-                          ),
-                          const SizedBox(height: 7),
-                          const Text(
-                            'Lihat resep',
-                            style: TextStyle(
-                                color: AppColors.coral,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right_rounded,
-                        color: AppColors.textSecondary),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -233,10 +232,10 @@ class _MyCreationsPageState extends State<MyCreationsPage> {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brown),
+          icon: Icon(Icons.arrow_back_rounded, color: AppColors.brown),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Kreasi Resep',
           style: TextStyle(
               color: AppColors.brown,
@@ -245,20 +244,20 @@ class _MyCreationsPageState extends State<MyCreationsPage> {
         ),
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.coral))
+          ? Center(
+          child: CircularProgressIndicator(color: AppColors.coral))
           : _recipes.isEmpty
-              ? _emptyState()
-              : _recipeList(),
+          ? _emptyState()
+          : _recipeList(),
       floatingActionButton: !_loading && _recipes.isNotEmpty
           ? FloatingActionButton(
-              onPressed: _addRecipe,
-              backgroundColor: AppColors.coral,
-              foregroundColor: Colors.white,
-              elevation: 5,
-              shape: const CircleBorder(),
-              child: const Icon(Icons.add_rounded, size: 32),
-            )
+        onPressed: _addRecipe,
+        backgroundColor: AppColors.coral,
+        foregroundColor: Colors.white,
+        elevation: 5,
+        shape: const CircleBorder(),
+        child: const Icon(Icons.add_rounded, size: 32),
+      )
           : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
@@ -276,32 +275,32 @@ class MyRecipeDetailPage extends StatelessWidget {
   });
 
   Widget _sectionTitle(String title) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text(
-          title,
-          style: const TextStyle(
-              color: AppColors.brown,
-              fontSize: 17,
-              fontWeight: FontWeight.bold),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Text(
+      title,
+      style: TextStyle(
+          color: AppColors.brown,
+          fontSize: 17,
+          fontWeight: FontWeight.bold),
+    ),
+  );
 
   Widget _detailItem(String text, IconData icon) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Row(
-          children: [
-            Icon(icon, size: 12, color: AppColors.coral),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                text,
-                style: const TextStyle(
-                    color: AppColors.textPrimary, fontSize: 14),
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Row(
+      children: [
+        Icon(icon, size: 12, color: AppColors.coral),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+                color: AppColors.textPrimary, fontSize: 14),
+          ),
         ),
-      );
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -313,10 +312,10 @@ class MyRecipeDetailPage extends StatelessWidget {
         backgroundColor: AppColors.bgPage,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brown),
+          icon: Icon(Icons.arrow_back_rounded, color: AppColors.brown),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Detail Resep',
           style: TextStyle(
               color: AppColors.brown, fontWeight: FontWeight.bold),
@@ -352,13 +351,13 @@ class MyRecipeDetailPage extends StatelessWidget {
                 color: AppColors.coral.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: const Icon(Icons.restaurant_menu_rounded,
+              child: Icon(Icons.restaurant_menu_rounded,
                   color: AppColors.coral, size: 60),
             ),
           const SizedBox(height: 18),
           Text(
             recipe.name,
-            style: const TextStyle(
+            style: TextStyle(
                 color: AppColors.brown,
                 fontSize: 23,
                 fontWeight: FontWeight.bold),
@@ -373,7 +372,7 @@ class MyRecipeDetailPage extends StatelessWidget {
           _sectionTitle('Langkah-langkah'),
           ...List.generate(
             recipe.steps.length,
-            (index) => Padding(
+                (index) => Padding(
               padding: const EdgeInsets.only(bottom: 13),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -382,7 +381,7 @@ class MyRecipeDetailPage extends StatelessWidget {
                     width: 28,
                     height: 28,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                         color: AppColors.coral, shape: BoxShape.circle),
                     child: Text(
                       '${index + 1}',
@@ -394,7 +393,7 @@ class MyRecipeDetailPage extends StatelessWidget {
                   Expanded(
                     child: Text(
                       recipe.steps[index],
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 14,
                           height: 1.5),

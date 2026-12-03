@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -40,7 +39,7 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
   Future<void> _pickImage() async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -49,12 +48,12 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_library, color: AppColors.coral),
+              leading: Icon(Icons.photo_library, color: AppColors.coral),
               title: const Text('Pilih dari Galeri'),
               onTap: () => Navigator.pop(context, ImageSource.gallery),
             ),
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: AppColors.coral),
+              leading: Icon(Icons.camera_alt, color: AppColors.coral),
               title: const Text('Ambil Foto'),
               onTap: () => Navigator.pop(context, ImageSource.camera),
             ),
@@ -151,10 +150,10 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
         backgroundColor: AppColors.bgPage,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.brown),
+          icon: Icon(Icons.arrow_back, color: AppColors.brown),
           onPressed: _isSaving ? null : () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Tambah Resep',
           style: TextStyle(
             color: AppColors.brown,
@@ -168,7 +167,7 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
           children: [
             _sectionTitle('Foto Resep'),
-            const Text(
+            Text(
               'Opsional • Tambahkan foto hasil masakanmu',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
@@ -182,9 +181,9 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
               textCapitalization: TextCapitalization.sentences,
               decoration: _decoration('Contoh: Nasi Goreng Rumahan'),
               validator: (value) =>
-                  value == null || value.trim().isEmpty
-                      ? 'Nama resep harus diisi'
-                      : null,
+              value == null || value.trim().isEmpty
+                  ? 'Nama resep harus diisi'
+                  : null,
             ),
 
             const SizedBox(height: 22),
@@ -223,17 +222,17 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
                 ),
                 child: _isSaving
                     ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Colors.white,
-                        ),
-                      )
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: Colors.white,
+                  ),
+                )
                     : const Text(
-                        'Simpan Resep',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
+                  'Simpan Resep',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ),
           ],
@@ -250,56 +249,56 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
         height: 170,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.cardBg,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: const Color(0xFFE8D8C8)),
         ),
         child: _imageBytes == null
-            ? const Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.add_a_photo_outlined,
-                      color: AppColors.coral, size: 35),
-                  SizedBox(height: 8),
-                  Text(
-                    'Tambah Foto',
-                    style: TextStyle(
-                      color: AppColors.brown,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              )
+            ? Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.add_a_photo_outlined,
+                color: AppColors.coral, size: 35),
+            const SizedBox(height: 8),
+            Text(
+              'Tambah Foto',
+              style: TextStyle(
+                color: AppColors.brown,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        )
             : ClipRRect(
-                borderRadius: BorderRadius.circular(15),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.memory(_imageBytes!, fit: BoxFit.cover),
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: IconButton.filled(
-                        onPressed: () => setState(() => _imageBytes = null),
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppColors.coral,
-                        ),
-                        icon: const Icon(Icons.close),
-                      ),
-                    ),
-                  ],
+          borderRadius: BorderRadius.circular(15),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.memory(_imageBytes!, fit: BoxFit.cover),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: IconButton.filled(
+                  onPressed: () => setState(() => _imageBytes = null),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppColors.coral,
+                  ),
+                  icon: const Icon(Icons.close),
                 ),
               ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildFields(
-    List<TextEditingController> controllers,
-    String hint, {
-    bool multiline = false,
-  }) {
+      List<TextEditingController> controllers,
+      String hint, {
+        bool multiline = false,
+      }) {
     return Column(
       children: [
         ...List.generate(controllers.length, (index) {
@@ -315,7 +314,7 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
                     padding: const EdgeInsets.only(top: 15, right: 8),
                     child: Text(
                       '${index + 1}.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.coral,
                         fontWeight: FontWeight.bold,
                       ),
@@ -356,38 +355,38 @@ class _MyRecipeFormPageState extends State<MyRecipeFormPage> {
   }
 
   Widget _sectionTitle(String title) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Text(
-          title,
-          style: const TextStyle(
-            color: AppColors.brown,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Text(
+      title,
+      style: TextStyle(
+        color: AppColors.brown,
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+  );
 
   InputDecoration _decoration(String hint) => InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(fontSize: 12, color: Colors.black38),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: Color(0xFFE8D8C8)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(color: Color(0xFFE8D8C8)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
-          borderSide: const BorderSide(
-            color: AppColors.coral,
-            width: 1.5,
-          ),
-        ),
-      );
+    hintText: hint,
+    hintStyle: const TextStyle(fontSize: 12, color: Colors.black38),
+    filled: true,
+    fillColor: AppColors.cardBg,
+    contentPadding:
+    const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(13),
+      borderSide: const BorderSide(color: Color(0xFFE8D8C8)),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(13),
+      borderSide: const BorderSide(color: Color(0xFFE8D8C8)),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(13),
+      borderSide: BorderSide(
+        color: AppColors.coral,
+        width: 1.5,
+      ),
+    ),
+  );
 }

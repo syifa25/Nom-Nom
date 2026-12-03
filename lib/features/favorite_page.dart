@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nom_nom/features/home/recipe_detail_page.dart';
+import 'package:nom_nom/theme/app_colors.dart';
 
 class FavoritPage extends StatelessWidget {
   final List<Map<String, dynamic>> favoriteRecipes;
@@ -13,25 +14,20 @@ class FavoritPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const backgroundColor = Color(0xFFFFF4E5);
-    const primaryColor = Color(0xFFE66A3C);
-    const brownColor = Color(0xFF8B3E20);
-    const yellowColor = Color(0xFFFFC857);
-
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: AppColors.bgPage,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Resep Favorit',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: brownColor,
+                  color: AppColors.brown,
                 ),
               ),
               const SizedBox(height: 16),
@@ -44,31 +40,31 @@ class FavoritPage extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: primaryColor.withValues(alpha: 0.1),
+                            color: AppColors.coral.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.favorite_border,
                             size: 60,
-                            color: primaryColor,
+                            color: AppColors.coral,
                           ),
                         ),
                         const SizedBox(height: 16),
-                        const Text(
+                        Text(
                           'Belum Ada Resep Favorit',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: brownColor,
+                            color: AppColors.brown,
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
+                        Text(
                           'Tandai resep favoritmu dengan menekan ikon hati di halaman Beranda.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 13,
-                            color: Colors.brown,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -100,9 +96,9 @@ class FavoritPage extends StatelessWidget {
                         },
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.cardBg,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFFE8D8C8)),
+                            border: Border.all(color: AppColors.cream),
                           ),
                           child: Stack(
                             children: [
@@ -122,11 +118,12 @@ class FavoritPage extends StatelessWidget {
                                         return Container(
                                           height: 105,
                                           width: double.infinity,
-                                          color: yellowColor.withValues(alpha: 0.35),
-                                          child: const Icon(
+                                          color: AppColors.categoryCircle
+                                              .withValues(alpha: 0.35),
+                                          child: Icon(
                                             Icons.restaurant,
                                             size: 40,
-                                            color: brownColor,
+                                            color: AppColors.brown,
                                           ),
                                         );
                                       },
@@ -141,10 +138,10 @@ class FavoritPage extends StatelessWidget {
                                           item['name'] ?? '',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.bold,
-                                            color: brownColor,
+                                            color: AppColors.brown,
                                           ),
                                         ),
                                         const SizedBox(height: 6),
@@ -154,15 +151,15 @@ class FavoritPage extends StatelessWidget {
                                             vertical: 4,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFFFF0D5),
+                                            color: AppColors.cream,
                                             borderRadius: BorderRadius.circular(10),
                                           ),
                                           child: Text(
                                             item['category'] as String? ?? 'Lainnya',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.w600,
-                                              color: brownColor,
+                                              color: AppColors.brown,
                                             ),
                                           ),
                                         ),
@@ -171,18 +168,18 @@ class FavoritPage extends StatelessWidget {
                                           item['description'] as String? ?? '',
                                           maxLines: 3,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 11,
                                             height: 1.3,
-                                            color: Colors.brown,
+                                            color: AppColors.textSecondary,
                                           ),
                                         ),
                                         const SizedBox(height: 7),
                                         Text(
                                           '${item['time']} · ${item['rating']} ★',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 11,
-                                            color: Colors.brown,
+                                            color: AppColors.textSecondary,
                                           ),
                                         ),
                                       ],
@@ -201,13 +198,13 @@ class FavoritPage extends StatelessWidget {
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.all(6),
-                                    decoration: const BoxDecoration(
-                                      color: Colors.white,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.cardBg,
                                       shape: BoxShape.circle,
                                     ),
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.favorite,
-                                      color: primaryColor,
+                                      color: AppColors.coral,
                                       size: 16,
                                     ),
                                   ),

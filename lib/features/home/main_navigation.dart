@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:nom_nom/theme/app_colors.dart';
 
 import '../center_notice.dart';
 import 'home_page.dart';
 import '../chat_page.dart';
 import '../favorite_page.dart';
 import '../profile_page.dart';
-
 import '../recipe/recipe_builder_page.dart';
 
 class MainNavigation extends StatefulWidget {
@@ -19,12 +19,12 @@ class _MainNavigationState extends State<MainNavigation> {
   // 0 = Beranda, 1 = Favorit, 2 = Chat AI, 3 = Profil
   int _index = 0;
 
-  // List for hold favorite recipes
   final List<Map<String, dynamic>> _favoriteRecipes = [];
 
   void _toggleFavorite(Map<String, dynamic> recipe) {
     final recipeName = recipe['name'] as String;
-    final exists = _favoriteRecipes.any((item) => item['name'] == recipe['name']);
+    final exists =
+    _favoriteRecipes.any((item) => item['name'] == recipe['name']);
 
     setState(() {
       if (exists) {
@@ -49,19 +49,15 @@ class _MainNavigationState extends State<MainNavigation> {
     }
   }
 
-  static const Color _orange = Color(0xFFD36327);
-  static const Color _brown = Color(0xFF8B3E20);
-  static const Color _cream = Color(0xFFFFF4E5);
-  static const Color _navColor = Color(0xFFFFE7C2);
-
   void _onRecipeTap() {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => const RecipeBuilderPage(),
-    ),
-  );
-}
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const RecipeBuilderPage(),
+      ),
+    );
+  }
+
   Widget _navItem({
     required IconData icon,
     required int index,
@@ -78,7 +74,7 @@ class _MainNavigationState extends State<MainNavigation> {
         icon: Icon(
           icon,
           size: 29,
-          color: selected ? _orange : _brown,
+          color: selected ? AppColors.coral : AppColors.brown,
         ),
       ),
     );
@@ -100,7 +96,7 @@ class _MainNavigationState extends State<MainNavigation> {
     ];
 
     return Scaffold(
-      backgroundColor: _cream,
+      backgroundColor: AppColors.bgPage,
       body: SafeArea(
         child: IndexedStack(
           index: _index,
@@ -115,7 +111,6 @@ class _MainNavigationState extends State<MainNavigation> {
             clipBehavior: Clip.none,
             alignment: Alignment.topCenter,
             children: [
-              // Navbar
               Positioned(
                 left: 16,
                 right: 16,
@@ -123,11 +118,11 @@ class _MainNavigationState extends State<MainNavigation> {
                 child: Container(
                   height: 68,
                   decoration: BoxDecoration(
-                    color: _navColor,
+                    color: AppColors.cream,
                     borderRadius: BorderRadius.circular(40),
                     boxShadow: [
                       BoxShadow(
-                        color: _brown.withValues(alpha: 0.12),
+                        color: AppColors.brown.withValues(alpha: 0.12),
                         blurRadius: 12,
                         offset: const Offset(0, 3),
                       ),
@@ -168,15 +163,13 @@ class _MainNavigationState extends State<MainNavigation> {
                   ),
                 ),
               ),
-
-              // Button center
               Positioned(
                 top: 0,
                 child: Material(
-                  color: _orange,
+                  color: AppColors.coral,
                   shape: const CircleBorder(),
                   elevation: 6,
-                  shadowColor: _brown.withValues(alpha: 0.3),
+                  shadowColor: AppColors.brown.withValues(alpha: 0.3),
                   child: InkWell(
                     onTap: _onRecipeTap,
                     customBorder: const CircleBorder(),
