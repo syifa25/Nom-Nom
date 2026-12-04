@@ -67,6 +67,7 @@ flutter:
   - assets/loading_nomnom.png
   - assets/Menu/
   - assets/ingredients/
+  - assets/cooking_tools/
 
 flutter_launcher_icons:
   android: true

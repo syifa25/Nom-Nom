@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import 'loading_page.dart';
@@ -19,54 +20,54 @@ class CookingToolPage extends StatefulWidget {
 class _CookingToolPageState extends State<CookingToolPage> {
   final Set<String> selectedTools = {};
 
-  final List<Map<String, dynamic>> cookingTools = [
+  final List<Map<String, String>> cookingTools = [
     {
       'name': 'Kompor',
-      'icon': Icons.local_fire_department_rounded,
+      'image': 'assets/cooking_tools/kompor.png',
     },
     {
       'name': 'Wajan',
-      'icon': Icons.soup_kitchen_rounded,
+      'image': 'assets/cooking_tools/wajan.png',
     },
     {
       'name': 'Panci',
-      'icon': Icons.rice_bowl_rounded,
+      'image': 'assets/cooking_tools/panci.png',
     },
     {
       'name': 'Oven',
-      'icon': Icons.kitchen_rounded,
+      'image': 'assets/cooking_tools/oven.png',
     },
     {
       'name': 'Rice Cooker',
-      'icon': Icons.rice_bowl_outlined,
+      'image': 'assets/cooking_tools/rice_cooker.png',
     },
     {
       'name': 'Blender',
-      'icon': Icons.blender_rounded,
+      'image': 'assets/cooking_tools/blender.png',
     },
     {
       'name': 'Pisau',
-      'icon': Icons.content_cut_rounded,
+      'image': 'assets/cooking_tools/pisau.png',
     },
     {
       'name': 'Talenan',
-      'icon': Icons.crop_square_rounded,
+      'image': 'assets/cooking_tools/talenan.png',
     },
     {
       'name': 'Spatula',
-      'icon': Icons.restaurant_rounded,
+      'image': 'assets/cooking_tools/spatula.png',
     },
     {
       'name': 'Saringan',
-      'icon': Icons.filter_alt_outlined,
+      'image': 'assets/cooking_tools/saringan.png',
     },
     {
       'name': 'Mangkuk',
-      'icon': Icons.ramen_dining_rounded,
+      'image': 'assets/cooking_tools/mangkuk.png',
     },
     {
       'name': 'Sendok',
-      'icon': Icons.restaurant_menu_rounded,
+      'image': 'assets/cooking_tools/sendok.png',
     },
   ];
 
@@ -115,14 +116,16 @@ class _CookingToolPageState extends State<CookingToolPage> {
           onPressed: () {
             Navigator.pop(context);
           },
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_rounded,
+            color: AppColors.textPrimary,
           ),
         ),
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Peralatan Dapur',
           style: TextStyle(
+            color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),
@@ -141,9 +144,10 @@ class _CookingToolPageState extends State<CookingToolPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Apa yang ada di dapurmu?',
                     style: TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
                     ),
@@ -161,7 +165,6 @@ class _CookingToolPageState extends State<CookingToolPage> {
                 ],
               ),
             ),
-
             Expanded(
               child: GridView.builder(
                 padding: const EdgeInsets.fromLTRB(
@@ -182,13 +185,12 @@ class _CookingToolPageState extends State<CookingToolPage> {
                   final tool = cookingTools[index];
 
                   return _buildToolCard(
-                    name: tool['name'] as String,
-                    icon: tool['icon'] as IconData,
+                    name: tool['name']!,
+                    imagePath: tool['image']!,
                   );
                 },
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 20,
@@ -227,7 +229,7 @@ class _CookingToolPageState extends State<CookingToolPage> {
 
   Widget _buildToolCard({
     required String name,
-    required IconData icon,
+    required String imagePath,
   }) {
     final bool isSelected = selectedTools.contains(name);
 
@@ -236,7 +238,7 @@ class _CookingToolPageState extends State<CookingToolPage> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.cardBg,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: isSelected
@@ -254,20 +256,30 @@ class _CookingToolPageState extends State<CookingToolPage> {
         ),
         child: Stack(
           children: [
-            Center(
+            Padding(
+              padding: const EdgeInsets.all(9),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    icon,
-                    size: 48,
-                    color: isSelected
-                        ? AppColors.coral
-                        : AppColors.textPrimary.withValues(
-                            alpha: 0.65,
-                          ),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset(
+                        imagePath,
+                        width: double.infinity,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Center(
+                            child: Icon(
+                              Icons.image_not_supported_outlined,
+                              size: 35,
+                              color: Colors.grey,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 4,
@@ -277,16 +289,17 @@ class _CookingToolPageState extends State<CookingToolPage> {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
+                  const SizedBox(height: 3),
                 ],
               ),
             ),
-
             if (isSelected)
               Positioned(
                 top: 8,
@@ -294,7 +307,8 @@ class _CookingToolPageState extends State<CookingToolPage> {
                 child: Container(
                   width: 25,
                   height: 25,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
+                    color: AppColors.coral,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
