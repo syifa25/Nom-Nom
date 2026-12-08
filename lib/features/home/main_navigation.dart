@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:nom_nom/theme/app_colors.dart';
-
 import '../center_notice.dart';
 import 'home_page.dart';
 import '../chat_page.dart';
 import '../favorite_page.dart';
 import '../profile_page.dart';
 import '../recipe/recipe_builder_page.dart';
+final GlobalKey<HomePageState> _homeKey = GlobalKey<HomePageState>();
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -70,6 +70,10 @@ class _MainNavigationState extends State<MainNavigation> {
         tooltip: tooltip,
         onPressed: () {
           setState(() => _index = index);
+
+          if (index == 0) {
+            _homeKey.currentState?.refreshRecipes();
+          }
         },
         icon: Icon(
           icon,
@@ -84,6 +88,7 @@ class _MainNavigationState extends State<MainNavigation> {
   Widget build(BuildContext context) {
     final List<Widget> pages = [
       HomePage(
+        key: _homeKey,
         favoriteRecipes: _favoriteRecipes,
         onToggleFavorite: _toggleFavorite,
       ),

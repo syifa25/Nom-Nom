@@ -24,7 +24,22 @@ class RecipeDetailPage extends StatelessWidget {
     final rating = recipe['rating'] as String? ?? '-';
     final imagePath = recipe['image'] as String? ?? '';
 
-    final detail = RecipeData.of(name);
+    final fallbackDetail = RecipeData.of(name);
+    final recipeIngredients = recipe['ingredients'];
+    final recipeTools = recipe['tools'] is List
+        ? (recipe['tools'] as List).map((e) => e.toString()).toList()
+        : <String>[];
+    final recipeSteps = recipe['steps'];
+    final detail = RecipeDetail(
+      servings: (recipe['servings'] as num?)?.toInt() ?? fallbackDetail.servings,
+      ingredients: recipeIngredients is List && recipeIngredients.isNotEmpty
+          ? recipeIngredients.map((e) => e.toString()).toList()
+          : fallbackDetail.ingredients,
+      steps: recipeSteps is List && recipeSteps.isNotEmpty
+          ? recipeSteps.map((e) => e.toString()).toList()
+          : fallbackDetail.steps,
+      tip: fallbackDetail.tip,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.bgPage,
@@ -46,20 +61,17 @@ class RecipeDetailPage extends StatelessWidget {
               ),
             ),
             flexibleSpace: FlexibleSpaceBar(
-              background: Image.asset(
-                imagePath,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: AppColors.categoryCircle,
-                    child: Icon(
-                      Icons.restaurant,
-                      size: 80,
-                      color: AppColors.brown,
+              background: (recipe['imageUrl'] is String && (recipe['imageUrl'] as String).isNotEmpty)
+                  ? Image.network(
+                      recipe['imageUrl'] as String,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _detailImageFallback(),
+                    )
+                  : Image.asset(
+                      imagePath,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _detailImageFallback(),
                     ),
-                  );
-                },
-              ),
             ),
           ),
           SliverToBoxAdapter(
@@ -135,6 +147,37 @@ class RecipeDetailPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   ...detail.ingredients.map(_buildIngredient),
+                  if (recipeTools.isNotEmpty) ...[
+                    const SizedBox(height: 22),
+                    Text(
+                      'Alat yang Digunakan',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.brown,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ...recipeTools.map((tool) => Padding(
+                          padding: const EdgeInsets.only(bottom: 9),
+                          child: Row(
+                            children: [
+                              Icon(Icons.kitchen_rounded,
+                                  size: 16, color: AppColors.coral),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  tool,
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )),
+                  ],
                   const SizedBox(height: 22),
                   Text(
                     'Langkah Pembuatan',
@@ -212,6 +255,11 @@ class RecipeDetailPage extends StatelessWidget {
       ),
     );
   }
+
+  Widget _detailImageFallback() => Container(
+        color: AppColors.categoryCircle,
+        child: Icon(Icons.restaurant, size: 80, color: AppColors.brown),
+      );
 
   void _showMealPlanSheet(BuildContext context, String name) {
     final today = dateOnly(DateTime.now());

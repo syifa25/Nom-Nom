@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:nom_nom/service/auth_service.dart';
+import 'package:nom_nom/service/recipe_service.dart';
 import 'package:nom_nom/theme/app_colors.dart';
+import 'package:flutter/foundation.dart';
 import 'recipe_detail_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -14,10 +16,10 @@ class HomePage extends StatefulWidget {
   });
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<HomePage> createState() => HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class HomePageState extends State<HomePage> {
   final TextEditingController _searchController = TextEditingController();
 
   String selectedCategory = 'Semua';
@@ -28,9 +30,10 @@ class _HomePageState extends State<HomePage> {
     'Sarapan',
     'Makanan utama',
     'Camilan',
+    'Lainnya',
   ];
 
-  final List<Map<String, dynamic>> recipes = [
+  final List<Map<String, dynamic>> _fallbackRecipes = [
   {'name': 'Nasi Goreng', 'category': 'Makanan utama', 'time': '20 menit', 'rating': '4.8', 'image': 'assets/Menu/nasi_goreng.jpg', 'description': 'Nasi goreng dengan bumbu gurih dan aroma khas kecap manis, cocok disajikan dengan telur dan pelengkap favorit.'},
   {'name': 'Mie Goreng', 'category': 'Makanan utama', 'time': '20 menit', 'rating': '4.7', 'image': 'assets/Menu/mie_goreng.jpg', 'description': 'Mie yang ditumis bersama bumbu pilihan, sayuran, dan pelengkap sehingga menghasilkan rasa gurih yang nikmat.'},
   {'name': 'Ayam Goreng', 'category': 'Makanan utama', 'time': '35 menit', 'rating': '4.8', 'image': 'assets/Menu/ayam_goreng.jpg', 'description': 'Potongan ayam berbumbu yang digoreng hingga matang dengan bagian luar renyah dan bagian dalam tetap juicy.'},
@@ -53,6 +56,42 @@ class _HomePageState extends State<HomePage> {
   {'name': 'Pisang Goreng', 'category': 'Camilan', 'time': '15 menit', 'rating': '4.7', 'image': 'assets/Menu/pisang_goreng.jpg', 'description': 'Pisang matang berbalut adonan tepung yang digoreng hingga keemasan dan renyah, nikmat disantap hangat.'},
   ];
 
+  List<Map<String, dynamic>> recipes = [];
+  bool _isLoadingRecipes = true;
+  String? _recipeLoadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRecipes();
+  }
+  Future<void> refreshRecipes() async {
+    await _loadRecipes();
+  }
+
+  Future<void> _loadRecipes() async {
+    try {
+      final loaded = await RecipeService.instance.getHomeRecipes();
+      if (!mounted) return;
+      setState(() {
+        recipes = loaded;
+        _isLoadingRecipes = false;
+        _recipeLoadError = null;
+      });
+        } catch (error, stackTrace) {
+      debugPrint('ERROR LOAD RECIPES: $error');
+      debugPrint('STACK TRACE: $stackTrace');
+
+      if (!mounted) return;
+
+      setState(() {
+        recipes = List<Map<String, dynamic>>.from(_fallbackRecipes);
+        _isLoadingRecipes = false;
+        _recipeLoadError = 'Gagal memuat resep dari Supabase: $error';
+      });
+    }
+  }
+
   List<Map<String, dynamic>> get filteredRecipes {
     return recipes.where((recipe) {
       final matchesCategory =
@@ -66,6 +105,13 @@ class _HomePageState extends State<HomePage> {
       return matchesCategory && matchesSearch;
     }).toList();
   }
+
+  Widget _recipeImageFallback() => Container(
+        height: 145,
+        width: double.infinity,
+        color: AppColors.categoryCircle.withValues(alpha: 0.35),
+        child: Icon(Icons.restaurant, size: 65, color: AppColors.brown),
+      );
 
   @override
   void dispose() {
@@ -224,11 +270,17 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
 
+              if (_recipeLoadError != null) ...[
+                Text(_recipeLoadError!, style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+                const SizedBox(height: 8),
+              ],
               const SizedBox(height: 12),
 
               // Daftar resep
               Expanded(
-                child: filteredRecipes.isEmpty
+                child: _isLoadingRecipes
+                    ? const Center(child: CircularProgressIndicator())
+                    : filteredRecipes.isEmpty
                     ? Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -242,7 +294,10 @@ class _HomePageState extends State<HomePage> {
                     ],
                   ),
                 )
-                    : ListView.separated(
+                    : RefreshIndicator(
+                  onRefresh: _loadRecipes,
+                  child: ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(bottom: 16),
                   itemCount: filteredRecipes.length,
                   separatorBuilder: (context, index) =>
@@ -279,25 +334,24 @@ class _HomePageState extends State<HomePage> {
                                   borderRadius: const BorderRadius.vertical(
                                     top: Radius.circular(15),
                                   ),
-                                  child: Image.asset(
-                                    recipe['image'] as String,
-                                    width: double.infinity,
-                                    height: 145,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return Container(
-                                        height: 145,
-                                        width: double.infinity,
-                                        color: AppColors.categoryCircle
-                                            .withValues(alpha: 0.35),
-                                        child: Icon(
-                                          Icons.restaurant,
-                                          size: 65,
-                                          color: AppColors.brown,
-                                        ),
-                                      );
-                                    },
-                                  ),
+                                  child: (recipe['imageUrl'] is String &&
+                                          (recipe['imageUrl'] as String).isNotEmpty)
+                                      ? Image.network(
+                                          recipe['imageUrl'] as String,
+                                          width: double.infinity,
+                                          height: 145,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) => _recipeImageFallback(),
+                                        )
+                                      : (recipe['image'] is String && (recipe['image'] as String).isNotEmpty)
+                                          ? Image.asset(
+                                              recipe['image'] as String,
+                                              width: double.infinity,
+                                              height: 145,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) => _recipeImageFallback(),
+                                            )
+                                          : _recipeImageFallback(),
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.all(14),
@@ -373,6 +427,32 @@ class _HomePageState extends State<HomePage> {
                               ],
                             ),
 
+                            // Penanda sumber resep.
+                            Positioned(
+                              top: 10,
+                              left: 10,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.cardBg.withValues(alpha: 0.94),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Text(
+                                  recipe['source'] == 'community'
+                                      ? 'Komunitas'
+                                      : 'Nom-Nom',
+                                  style: TextStyle(
+                                    color: AppColors.brown,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+
                             // Tombol hati favorit
                             Positioned(
                               top: 10,
@@ -402,6 +482,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                     );
                   },
+                ),
                 ),
               ),
             ],
