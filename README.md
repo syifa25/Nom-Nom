@@ -1,9 +1,6 @@
 # NomNom 
 
 **Masak jadi lebih mudah.**
- 
-**Aplikasi Release:**   NNT TINGGAL MASUKKAN KALO DAH RELEASE 
-[Unduh APK Android (Release Terbaru)](https://github.com/syifa25/Nom-Nom/releases)
 
 Memasak adalah aktivitas sehari-hari yang sering membutuhkan perencanaan, terutama dalam menentukan menu. Banyak orang punya bahan makanan di rumah tetapi bingung mengolahnya menjadi masakan yang tepat, apalagi dengan alat masak yang terbatas seperti yang dialami anak kos dan dengan pengetahuan resep yang masih minim. Mencari resep secara manual di internet pun memakan waktu karena pengguna harus menyesuaikannya sendiri dengan bahan yang tersedia.
 
